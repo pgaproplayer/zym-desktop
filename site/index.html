@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zym — scarica</title>
+    <meta name="description" content="Zym: la tua musica, a modo tuo. Scarica per Windows, Android e iPhone." />
+    <meta name="theme-color" content="#0a0a0c" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #08080a;
+        --panel: #101014;
+        --panel-2: #16161c;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #f4f4f6;
+        --muted: #8b8b95;
+        --dim: #5f5f6a;
+        --accent: #d6d3ff;
+        --radius: 18px;
+        --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+        --sans: "Montserrat", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        min-height: 100dvh;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+        background:
+          radial-gradient(900px 480px at 12% -8%, rgba(120, 108, 255, 0.16), transparent 62%),
+          radial-gradient(760px 420px at 92% 4%, rgba(60, 220, 190, 0.1), transparent 60%),
+          var(--bg);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        width: min(1020px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 42px 0 72px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        background: #0d0d11;
+        flex: 0 0 auto;
+      }
+
+      .mark img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .brand-name {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-sub {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--dim);
+        text-transform: uppercase;
+      }
+
+      .pill {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 11px;
+        white-space: nowrap;
+      }
+
+      h1 {
+        margin: 46px 0 0;
+        font-size: clamp(38px, 7vw, 66px);
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        max-width: 15ch;
+      }
+
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .lede {
+        margin: 18px 0 0;
+        max-width: 46ch;
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        height: 46px;
+        padding: 0 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--line-strong);
+        background: var(--panel-2);
+        color: var(--text);
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: #1d1d24;
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-primary {
+        background: #f4f4f6;
+        color: #0a0a0c;
+        border-color: transparent;
+      }
+
+      .btn-primary:hover {
+        background: #ffffff;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 56px;
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 22px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .card-meta {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--dim);
+        letter-spacing: 0.03em;
+        margin-left: auto;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .card .btn {
+        margin-top: auto;
+        justify-content: center;
+      }
+
+      .steps {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 26px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 1px;
+        width: 17px;
+        height: 17px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--line);
+      }
+
+      .steps b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .section-label {
+        margin: 54px 0 12px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+
+      .notes {
+        border-top: 1px solid var(--line);
+        margin-top: 54px;
+        padding-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px 32px;
+      }
+
+      .note h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.005em;
+      }
+
+      .note p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--dim);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.94em;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+
+      footer {
+        margin-top: 46px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--dim);
+        letter-spacing: 0.03em;
+      }
+
+      footer a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="mark"><img src="./icon.png" alt="" width="44" height="44" /></span>
+        <span class="brand">
+          <span class="brand-name">Zym</span>
+          <span class="brand-sub">player musicale</span>
+        </span>
+        <span class="pill" id="version">v2.2.4</span>
+      </header>
+
+      <h1>La tua musica, <em>a modo tuo</em>.</h1>
+      <p class="lede">
+        Un player che sta fuori di mezzo: guarda, ascolta, chiudi. Su Windows è
+        un'app completa con aggiornamenti automatici, su telefono è la stessa
+        cosa in formato tasca.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/pgaproplayer/zym-desktop/releases/latest/download/Zym-Setup-2.2.4.exe">
+          Scarica per Windows
+          <span style="font-family: var(--mono); font-size: 11px; opacity: 0.6">exe</span>
+        </a>
+        <a class="btn" href="https://github.com/pgaproplayer/zym-desktop/releases/latest/download/Zym-2.2.4-android.apk">
+          Scarica per Android
+          <span style="font-family: var(--mono); font-size: 11px; opacity: 0.6">apk</span>
+        </a>
+        <a class="btn" href="#iphone">iPhone</a>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Windows</span>
+            <span class="card-meta">x64 · 151 MB</span>
+          </div>
+          <p>
+            Installer NSIS, si installa per utente senza privilegi di
+            amministratore. Si aggiorna da solo: quando esce una versione nuova
+            la prende al riavvio.
+          </p>
+          <a class="btn btn-primary" href="https://github.com/pgaproplayer/zym-desktop/releases/latest/download/Zym-Setup-2.2.4.exe">Scarica .exe</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Android</span>
+            <span class="card-meta">7+ · 3.7 MB</span>
+          </div>
+          <p>
+            APK firmato, nessun Play Store di mezzo. L'app contiene la shell
+            dentro di sé: si apre anche senza rete.
+          </p>
+          <a class="btn" href="https://github.com/pgaproplayer/zym-desktop/releases/latest/download/Zym-2.2.4-android.apk">Scarica .apk</a>
+        </div>
+
+        <div class="card" id="iphone">
+          <div class="card-head">
+            <span class="card-title">iPhone</span>
+            <span class="card-meta">iOS 16+</span>
+          </div>
+          <p>
+            Su iPhone non esiste il sideload senza un account Apple: l'app la
+            installi come web app a schermo intero, con icona in Home.
+          </p>
+          <ol class="steps">
+            <li>Apri <b>Safari</b> sul telefono</li>
+            <li>Tocca <b>Condividi</b> → <b>Aggiungi a Home</b></li>
+          </ol>
+          <a class="btn" href="https://pgaproplayer.github.io/zym-desktop/">Apri la versione telefono</a>
+        </div>
+      </div>
+
+      <p class="section-label">Cosa c'è dentro</p>
+
+      <div class="notes">
+        <div class="note">
+          <h3>Stessa app, stesso codice</h3>
+          <p>
+            Windows e telefono sono la stessa base: la shell si adatta sotto i
+            768px da sola — tab bar in basso, barra del player, impostazioni a
+            foglio.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Aggiornamenti</h3>
+          <p>
+            Il desktop si aggiorna da solo dal feed delle release. La versione
+            telefono prende la build nuova al riavvio.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Account</h3>
+          <p>
+            Login con Google o email. Il profilo, i like e le playlist sono gli
+            stessi su ogni dispositivo.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Firme</h3>
+          <p>
+            Windows: installer non firmato, SmartScreen chiede conferma. Android:
+            APK firmato con chiave propria, serve attivare l'installazione da
+            fonti sconosciute per il browser.
+          </p>
+        </div>
+      </div>
+
+      <footer>
+        <span>Zym</span>
+        <a href="https://github.com/pgaproplayer/zym-desktop/releases">release</a>
+        <a href="https://github.com/pgaproplayer/zym-desktop">sorgenti</a>
+        <span style="margin-left: auto" id="built">build 2.2.4</span>
+      </footer>
+    </div>
+  </body>
+</html>
