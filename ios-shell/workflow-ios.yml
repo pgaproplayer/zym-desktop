@@ -1,0 +1,72 @@
+name: iOS shell
+
+# Builds an unsigned .ipa of the phone shell on a macOS runner. Unsigned means it
+# cannot be installed as-is on a stock iPhone: it is the input for whatever signs
+# it — Sideloadly or AltStore with a free Apple ID, or a paid account on a Mac.
+# Nothing here touches the desktop update feed.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios-shell/**"
+      - ".github/workflows/ios.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install shell deps
+        working-directory: ios-shell
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch the phone shell
+        run: |
+          # the same bundle Pages serves: one shell, no second copy to drift
+          curl -fsSL -o shell.tar.gz \
+            "https://github.com/${{ github.repository }}/archive/refs/heads/gh-pages.tar.gz"
+          rm -rf ios-shell/www
+          mkdir -p ios-shell/www
+          tar -xzf shell.tar.gz --strip-components=1 -C ios-shell/www
+          rm -rf ios-shell/www/.github ios-shell/www/site
+          test -f ios-shell/www/index.html
+
+      - name: Sync into the xcode project
+        working-directory: ios-shell
+        run: npx cap sync ios
+
+      - name: Build (no signing)
+        working-directory: ios-shell/ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Pack the .ipa
+        run: |
+          APP=$(find ios-shell/ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          if [ -z "$APP" ]; then echo "no .app produced" && exit 1; fi
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry Zym-unsigned.ipa Payload
+          ls -la Zym-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zym-ios-unsigned
+          path: out/Zym-unsigned.ipa
+          if-no-files-found: error
