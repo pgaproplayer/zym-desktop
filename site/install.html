@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Installa Zym sull'iPhone</title>
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #08080a;
+        --line: rgba(255, 255, 255, 0.1);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --text: #f4f4f6;
+        --muted: #8b8b95;
+        --dim: #5f5f6a;
+        --accent: #d6d3ff;
+        --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+        --sans: "Montserrat", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        min-height: 100dvh;
+        padding: calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px);
+        background:
+          radial-gradient(700px 400px at 50% -10%, rgba(120, 108, 255, 0.18), transparent 62%),
+          var(--bg);
+      }
+
+      .card {
+        width: min(440px, 100%);
+        margin: 0 auto;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mark {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        background: #0d0d11;
+        flex: 0 0 auto;
+      }
+
+      .mark img { display: block; width: 100%; height: 100%; }
+
+      .name { display: flex; flex-direction: column; gap: 2px; }
+      .name b { font-size: 18px; letter-spacing: -0.01em; }
+      .name span {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+
+      h1 {
+        margin: 30px 0 0;
+        font-size: 30px;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+      }
+
+      p { margin: 14px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+
+      .install {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 26px;
+        height: 54px;
+        width: 100%;
+        border-radius: 14px;
+        background: #f4f4f6;
+        color: #0a0a0c;
+        font-size: 15.5px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+      }
+
+      .install.alt {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--line-strong);
+        font-weight: 600;
+        font-size: 14px;
+        height: 46px;
+      }
+
+      .hint {
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--dim);
+        text-align: center;
+      }
+
+      ol.steps {
+        margin: 26px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: s;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      ol.steps li {
+        counter-increment: s;
+        position: relative;
+        padding-left: 30px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      ol.steps li::before {
+        content: counter(s);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--line);
+      }
+
+      ol.steps b { color: var(--text); font-weight: 600; }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.92em;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+
+      .divider {
+        margin: 30px 0 0;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+
+      .back {
+        display: inline-block;
+        margin-top: 26px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand">
+        <span class="mark"><img src="./icon.png" alt="" width="52" height="52" /></span>
+        <span class="name"><b>Zym</b><span>iphone · v2.2.4</span></span>
+      </div>
+
+      <h1>Installa sul telefono</h1>
+      <p>
+        Da questa pagina l'app si installa direttamente in Safari, senza computer
+        e senza App Store.
+      </p>
+
+      <p class="divider" style="margin-top:26px">Installazione diretta non ancora attiva</p>
+      <p>La firma ad-hoc non è ancora pubblicata: il pulsante comparirebbe qui e
+      installerebbe l'app in un tocco. Fino ad allora c'è la strada qui sotto.</p>
+
+      <p class="divider">Se il pulsante non parte</p>
+
+      <ol class="steps">
+        <li>
+          Il telefono deve essere nella lista dei dispositivi firmati. Se non lo
+          è, iOS risponde <i>"impossibile installare"</i>: a quel punto serve la
+          firma con il tuo Apple ID.
+        </li>
+        <li>
+          Da Windows: <b>Sideloadly</b> → trascina l'<code>.ipa</code> →
+          Apple ID → <b>Start</b>.
+        </li>
+        <li>
+          Sul telefono: Impostazioni → Generali → VPN e gestione dispositivo →
+          il tuo Apple ID → <b>Autorizza</b>.
+        </li>
+      </ol>
+
+      <a class="install alt" href="https://github.com/pgaproplayer/zym-desktop/releases/latest">Scarica il .ipa</a>
+      <p class="hint">serve un computer con Sideloadly</p>
+
+      <a class="back" href="./index.html">← torna alla pagina di download</a>
+    </div>
+  </body>
+</html>
