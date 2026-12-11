@@ -1,9 +1,12 @@
 name: iOS shell
 
-# Builds an unsigned .ipa of the phone shell on a macOS runner. Unsigned means it
-# cannot be installed as-is on a stock iPhone: it is the input for whatever signs
-# it — Sideloadly or AltStore with a free Apple ID, or a paid account on a Mac.
-# Nothing here touches the desktop update feed.
+# Builds the phone shell as a real .ipa on a macOS runner, then attaches it to the
+# release. Unsigned: the signing happens on the Windows side with Sideloadly and a
+# free Apple ID, which is the only route that does not cost a Mac.
+#
+# Copy this file to .github/workflows/ios.yml. That is the one thing the local
+# automation cannot do: writing under .github/workflows/ requires a token with the
+# `workflow` scope, and this one has `repo` only.
 
 on:
   workflow_dispatch:
@@ -12,10 +15,14 @@ on:
       - "ios-shell/**"
       - ".github/workflows/ios.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-14
-    timeout-minutes: 40
+    timeout-minutes: 45
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +36,7 @@ jobs:
 
       - name: Fetch the phone shell
         run: |
-          # the same bundle Pages serves: one shell, no second copy to drift
+          # the same bundle Pages serves, so the .ipa and the web app never drift
           curl -fsSL -o shell.tar.gz \
             "https://github.com/${{ github.repository }}/archive/refs/heads/gh-pages.tar.gz"
           rm -rf ios-shell/www
@@ -37,6 +44,10 @@ jobs:
           tar -xzf shell.tar.gz --strip-components=1 -C ios-shell/www
           rm -rf ios-shell/www/.github ios-shell/www/site
           test -f ios-shell/www/index.html
+          echo "shell files: $(find ios-shell/www -type f | wc -l)"
+
+      - name: CocoaPods
+        run: command -v pod >/dev/null || sudo gem install cocoapods --no-document
 
       - name: Sync into the xcode project
         working-directory: ios-shell
@@ -45,6 +56,11 @@ jobs:
       - name: Build (no signing)
         working-directory: ios-shell/ios/App
         run: |
+          # versions come from the shell package.json, so the .ipa reports the same
+          # 2.2.4 the desktop and the web build report
+          VERSION=$(node -p "require('../../package.json').version")
+          BUILD=$(node -p "const v=require('../../package.json').version.split('.').map(Number); v[0]*1000000+v[1]*1000+v[2]")
+          echo "building Zym $VERSION ($BUILD)"
           xcodebuild \
             -workspace App.xcworkspace \
             -scheme App \
@@ -52,6 +68,8 @@ jobs:
             -sdk iphoneos \
             -derivedDataPath build \
             -quiet \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
@@ -59,14 +77,29 @@ jobs:
       - name: Pack the .ipa
         run: |
           APP=$(find ios-shell/ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
-          if [ -z "$APP" ]; then echo "no .app produced" && exit 1; fi
+          if [ -z "$APP" ]; then echo "no .app produced"; exit 1; fi
+          VERSION=$(node -p "require('./ios-shell/package.json').version")
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
-          cd out && zip -qry Zym-unsigned.ipa Payload
-          ls -la Zym-unsigned.ipa
+          cd out && zip -qry "Zym-$VERSION-ios.ipa" Payload
+          ls -la "Zym-$VERSION-ios.ipa"
+          echo "IPA=out/Zym-$VERSION-ios.ipa" >> "$GITHUB_ENV"
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./ios-shell/package.json').version")
+          TAG="v$VERSION"
+          # the release is published by the desktop pipeline; if it is missing, make
+          # it, because this artifact is the only way the phone gets a new build
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Zym $VERSION" --notes "Zym $VERSION"
+          gh release upload "$TAG" "$IPA" --clobber
+          echo "https://github.com/${{ github.repository }}/releases/tag/$TAG"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: zym-ios-unsigned
-          path: out/Zym-unsigned.ipa
+          name: zym-ios
+          path: out/*.ipa
           if-no-files-found: error

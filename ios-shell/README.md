@@ -1,52 +1,68 @@
 # Zym iOS shell
 
-A Capacitor wrapper around the phone build, so the same shell can become a
-native `.ipa` instead of a Home-screen web app.
+Wrapper Capacitor attorno alla build da telefono: la stessa shell, dentro un
+`.ipa` vero invece che in una scheda Safari.
 
-There is no Mac in this shop, so the build runs on a macOS runner. That is the
-only reason this folder exists separately: Xcode cannot be faked on Windows.
+## Perché esiste questa cartella
 
-## What it is
+Xcode non gira su Windows. Punto. Quindi il `.ipa` si compila su un runner macOS
+(GitHub Actions, gratis perché il repo è pubblico) e si firma su Windows con
+**Sideloadly** e un Apple ID gratuito. È l'unica catena che non richiede un Mac.
 
-- `capacitor.config.json` — appId `com.zym.client`, app name `Zym`, `webDir: www`,
-  background `#0a0a0c` so the cold start does not flash white
-- `ios/` — the generated Xcode project, icons and splash already Zym
-- `www/` — not committed. It is the shell from the `gh-pages` branch, dropped in
-  by the workflow, so there is one copy of the app and not two that drift
+## Cosa contiene
 
-## Build the unsigned .ipa
+- `capacitor.config.json` — appId `com.zym.client`, nome `Zym`, `webDir: www`,
+  sfondo `#0a0a0c` (lo startup non lampeggia bianco), `server.hostname:
+  app.zym.local` con `iosScheme: https`
+- `ios/` — progetto Xcode generato: icons e splash già Zym, bundle id
+  `com.zym.client`, `MARKETING_VERSION` 2.2.4, deployment target iOS 15
+- `workflow-ios.yml` — il workflow che compila, impacchetta e allega l'`.ipa`
+  alla release
+- `www/` — non committato: è la shell presa dal branch `gh-pages`, così l'app e
+  il sito non possono divergere
 
-1. Copy `workflow-ios.yml` to `.github/workflows/ios.yml` (the GitHub web editor
-   works: repo → *Add file* → *Create new file* → path `.github/workflows/ios.yml`).
-2. Actions → **iOS shell** → *Run workflow*.
-3. Download the `zym-ios-unsigned` artifact when it goes green.
+## I due passaggi
 
-## Install it on the phone
+1. **Il workflow deve stare su GitHub.** Il token di automazione ha scope `repo`
+   e basta: GitHub rifiuta di creare file in `.github/workflows/` con quello.
+   Quindi una volta sola, dal browser:
 
-An unsigned `.ipa` cannot be installed by tapping it. On Windows use
-**Sideloadly** (`sideloadly.io`) with the Apple ID:
+   repo → *Add file* → *Create new file* → nome `.github/workflows/ios.yml` →
+   incolla `ios-shell/workflow-ios.yml` → *Commit*
 
-1. Sideloadly → drag `Zym.ipa` in → enter the Apple ID → Start
-2. On the iPhone: Impostazioni → Generali → VPN e gestione dispositivo →
-   trust the developer certificate
-3. The app runs for 7 days, then re-sideload to renew
+2. **Actions → iOS shell → Run workflow.** A fine corsa l'`.ipa` è in due posti:
 
-Free Apple ID is enough. A paid account (99 $/anno) lifts the 7-day limit and the
-3-app cap.
+   ```
+   release : releases/latest/download/Zym-2.2.4-ios.ipa
+   artifact: zym-ios
+   ```
 
-## One string to change
+## Installarlo sull'iPhone
 
-`capacitor.config.json` has `server.hostname: app.zym.local`. In the shell that
-builds today, every request under it is answered from the bundle and everything
-else goes to the network, which is why the api works from inside the app. If you
-change the hostname, the origin the app reports to the api changes with it.
+Sideloadly su Windows (`sideloadly.io`):
 
-## Local (no Mac, just typechecking)
+1. collega l'iPhone, apri Sideloadly, trascina `Zym-2.2.4-ios.ipa`
+2. Apple ID nel campo, **Start** — Sideloadly firma e installa da solo
+3. sul telefono: Impostazioni → Generali → VPN e gestione dispositivo →
+   tocca il tuo Apple ID → **Autorizza**
+
+Con un Apple ID gratuito la firma vale **7 giorni**: alla scadenza l'icona smette
+di aprirsi e va rifatto il sideload (l'app e i suoi dati restano). Un account
+Apple Developer a pagamento toglie il limite e i 3 app per volta.
+
+## Versioni
+
+Il workflow legge `ios-shell/package.json` per `MARKETING_VERSION` e
+`CURRENT_PROJECT_VERSION`. Quando esce una 2.2.5, aggiorna il campo `version`
+qui e rilancia: l'`.ipa` esce con lo stesso numero che riportano desktop e web
+(lo vedi in Impostazioni → Informazioni).
+
+## Sync locale, senza Mac
 
 ```bash
 npm install
 npx cap sync ios
 ```
 
-`cap sync` needs the `www/` folder present; put the contents of the `gh-pages`
-branch there and it copies them into `ios/App/App/public`.
+`cap sync` richiede `www/`: mettici il contenuto del branch `gh-pages` e lo
+copia in `ios/App/App/public`.
